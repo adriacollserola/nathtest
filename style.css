@@ -1,0 +1,1202 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+a{
+    text-decoration: none;
+    color: inherit;
+}
+@font-face {
+    font-family: "Tex Gyre Heroes";
+    src: url("texgyreheroscn-regular.otf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Tex Gyre Heroes";
+    src: url("texgyreheroscn-bold.otf") format("opentype");
+    font-weight: bold;
+    font-style: normal;
+}
+
+body {
+    font-family: "Tex Gyre Heroes", sans-serif;
+    background-color: #fff; /* White studio background */
+}
+
+/* Loader */
+.loader-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.loader-container.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loader-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #FB3131;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loader-text {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #FB3131;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+:root {
+    /* Used for sticky offset on model pages (header height) */
+    --header-offset: 60px;
+}
+
+/* Header Styling */
+header.header {
+    background-color: transparent;
+    color: #000000;
+    padding: 5px 30px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    
+}
+
+/* Dark header variant for model pages */
+.model-page header.header {
+    background-color: #000000;
+    color: #ffffff;
+    z-index: 100;
+
+}
+.model-page header.header a { color: #ffffff; }
+.model-page .dropdown-toggle { color: #ffffff; }
+/* keep active/open state red for contrast */
+.model-page .dropdown.open .dropdown-toggle { color: #FB3131; }
+/* ensure dropdown menu links are red */
+.model-page .dropdown-menu a { 
+    color: #FB3131;
+    z-index: 900;
+
+ }
+/* Force red links on model pages when menu is open (prevent unintended inheritance) */
+.model-page .dropdown.open .dropdown-menu a {
+    color: #FB3131;
+    
+}
+.model-page .dropdown-menu a:hover {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+.titulo-modelo {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    position: fixed;
+    color: black;
+    z-index: 10;
+    width: 100vw;
+    padding: 0 30px 0 30px;
+    pointer-events: none;
+    mix-blend-mode: difference;
+}
+
+.titulo-modelo h1{
+    line-height: 1;
+    font-size: 120px;
+    color: white;
+}
+
+
+
+.logo, .header-label {
+    padding:5px;
+    font-size: 24px;
+    font-weight: bold;
+    font-family: 'tex gyre heroes';
+    transition: all 0.3s ease;
+    &:hover{
+    background-color:black;
+    color:white
+}
+}
+
+
+
+
+/* Dropdown (hover/focus) */
+.dropdown {
+    position: relative;
+    display: inline-block;
+   
+}
+
+.dropdown-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    font-weight: bold;
+    padding:5px;
+
+    color: #000000;
+    transition: color 0.25s ease;
+    &:hover{
+        color:white;
+    }
+}
+
+.dropdown-menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: auto;
+    width: 400px; /* right-side panel width */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: linear-gradient(180deg, #ffffff 0%, #FB3131 50%);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(100%);
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.4, 0.0, 0.2, 1), 
+                opacity 0.4s cubic-bezier(0.4, 0.0, 0.2, 1),
+                visibility 0s 0.4s;
+    z-index: 150; /* above header for clickability */
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0);
+}
+
+.dropdown-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #FB3131;
+    cursor: pointer;
+    padding: 10px;
+    text-align: right;
+    width: 100%;
+    line-height: 1;
+    opacity: 0;
+    transform: translateX(30px);
+    transition: color 0.3s ease,
+                opacity 0.3s ease,
+                transform 0.3s ease;
+    align-self: flex-end;
+}
+
+.dropdown.open .dropdown-close {
+    opacity: 1;
+    transform: translateX(0);
+    transition-delay: 0.05s;
+}
+
+.dropdown-close:hover {
+   color: #ff1e1e;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 15px;
+    color: #FB3131;
+    text-decoration: none;
+    text-transform: uppercase;
+    font-size: 25px;
+    line-height: 1.15;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #ff1e1e;
+    opacity: 0;
+    transform: translateX(30px);
+        pointer-events: none;
+        transition: background-color 0.3s ease, 
+                    color 0.3s ease,
+                    opacity 0.3s ease,
+                    transform 0.3s ease,
+                    pointer-events 0s 0.3s;
+    &:hover{
+        background-color: #000000;
+        color:white;
+    }
+}
+
+.menu-item span{
+    font-weight: 400;
+}
+
+.dropdown-menu a:first-of-type {
+    margin-top: 10px;
+}
+
+
+
+/* Unify number and title in dropdown */
+.menu-number,
+.menu-title {
+   color: #ff1e1e;
+    font-weight: 800;
+    transition: color 0.3s ease;
+}
+.menu-number {
+    font-weight: 200;
+    margin-right: 16px;
+}
+/* Keep hover consistent for both without shifting */
+.dropdown-menu a:hover .menu-number,
+.dropdown-menu a:hover .menu-title {
+    color: white;
+    background-color: black;
+}
+
+/* Click-open support */
+.dropdown.open .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    pointer-events: auto;
+    transition: transform 0.4s cubic-bezier(0.4, 0.0, 0.2, 1), 
+                opacity 0.4s cubic-bezier(0.4, 0.0, 0.2, 1),
+                visibility 0s 0s;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+}
+
+.dropdown.open .dropdown-menu a {
+    opacity: 1;
+    transform: translateX(0);
+        pointer-events: auto;
+        transition: background-color 0.3s ease, 
+                    color 0.3s ease,
+                    opacity 0.3s ease,
+                    transform 0.3s ease,
+                    pointer-events 0s 0s;
+}
+
+.dropdown.open .dropdown-menu a:nth-child(2) { transition-delay: 0.1s; }
+.dropdown.open .dropdown-menu a:nth-child(3) { transition-delay: 0.15s; }
+.dropdown.open .dropdown-menu a:nth-child(4) { transition-delay: 0.2s; }
+.dropdown.open .dropdown-menu a:nth-child(5) { transition-delay: 0.25s; }
+.dropdown.open .dropdown-menu a:nth-child(6) { transition-delay: 0.3s; }
+
+/* Active toggle color */
+.dropdown.open .dropdown-toggle {
+    color: #FB3131;
+}
+
+/* Main Section */
+.main-section {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;  
+  width:100vw;         /* Ocupar toda la pantalla */
+  padding:20px;
+  mix-blend-mode: difference;
+  color:white;
+  align-content: center;
+    
+}
+
+.section-description {
+  text-align: center;
+  width:100vw;
+ 
+  
+}
+
+/* Background canvas fills the main section */
+/* Morph container (two stacked images) */
+.carousel-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: 100%;
+    height: 20px;
+    background: rgba(251, 49, 49, 0.2);
+    border-radius: 3px;
+    z-index: 130;
+    pointer-events: none;
+}
+
+.carousel-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #FB3131;
+    border-radius: inherit;
+    transition: width 0.1s linear;
+}
+
+#morph-container {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#morph-container img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%; /* Much larger size for more prominent ceramic details */
+    height: 100%;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    filter: blur(0px);
+    opacity: 0;
+    /* Enhanced transitions for smoother, more visible blending */
+    transition: opacity 2.5s cubic-bezier(0.4, 0.0, 0.2, 1), 
+                filter 2.5s cubic-bezier(0.4, 0.0, 0.2, 1),
+                transform 2.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+    mix-blend-mode: normal;
+}
+
+.section-description p {
+    font-size: 32px;
+    line-height: 1.5;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+
+
+h1, h2 {
+    font-family: "Tex Gyre Heroes", sans-serif;
+}
+
+/* Title Section */
+.title-section {
+   height:100vh;
+   position:absolute;
+   align-content: center;
+   text-align: center;
+    
+    
+}
+
+.main-title {
+    font-size: 200px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin: 0;
+    line-height: 1;
+    mix-blend-mode: difference;
+    
+   
+
+}
+
+
+
+.subtitle {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+/* Specimen Description */
+.specimen-description {
+  margin-top: auto; 
+  width: 100vw;  
+
+
+}
+
+.specimen-description p  {
+    font-weight: bold;
+    font-size: 40px;
+    line-height: 1.5;
+    margin: 0;
+    text-align: right;
+   
+}
+
+/* Specimen Hero Section */
+
+.specimen-number {
+    text-align: center;
+    font-size: 80px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* Make the TSUKUMOGAMI title image use difference blend so the models/background show through */
+
+.specimen-origin{
+    width:100vw;
+    height:auto;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding:30px;
+}
+.specimen-origin p {
+    font-size: 50px;
+    font-weight: bold;
+    font-family: 'tex gyre heroes', sans-serif;
+    text-transform: uppercase;
+     
+}
+
+.japanese-text , .text {
+    font-size: 50px;
+    margin-left: 10px;
+    text-transform: uppercase;
+}
+
+
+.specimen-1 p {
+    font-size:280px;
+    font-weight: bold;
+    position: relative;
+    z-index: 999;
+    color:rgb(255, 255, 255);
+    font-size: 280px;
+    mix-blend-mode: difference;
+    -webkit-mix-blend-mode: difference;
+}
+
+.specimen-2 p , .specimen-3 p {
+  
+    font-weight: bold;
+    position: relative;
+    z-index: 999;
+    color:rgb(255, 255, 255);
+    mix-blend-mode: difference;
+    -webkit-mix-blend-mode: difference;
+    padding: 30px;
+    line-height: 0.9;
+}
+.specimen-2 p{
+     font-size:450px;
+}
+
+.specimen-3 p{
+    font-size:500px;
+}
+
+
+.specimen-container-1 {
+    display: flex;
+    flex-direction: column;
+    position: relative; 
+    height:130vh;
+    width: 100vw;
+}
+
+.specimen-container-2 {
+    display: flex;
+    flex-direction: column;
+    position: relative; 
+    height:130vh;
+    width: 100vw;
+}
+
+.specimen-container-3 {
+    display: flex;
+    flex-direction: column;
+    position: relative; 
+    height:130vh;
+    width: 100vw;
+}
+
+/* Specimen Info */
+.specimen-info {
+    width:100vw;
+    text-align: left;
+    padding: 30px;
+}
+
+.specimen-info p{
+    font-size: 30px;
+}
+
+/* Pieces Carousel - Horizontal scrolling 3D models */
+.pieces-carousel {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+    background: rgb(255, 255, 255);
+}
+
+.carousel-cards-wrapper {
+    display: flex;
+    gap: 60px;
+    padding: 80px 60px;
+    height: 100%;
+    align-items: center;
+    will-change: transform;
+}
+
+.model-card {
+    flex-shrink: 0;
+    width: 550px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.model-card:hover {
+    transform: scale(1.05);
+}
+
+.model-card-canvas-wrapper {
+   
+    width: 550px;
+    height: 550px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.model-card-canvas {
+    width: 550px;
+    height: 550px;
+    display: block;
+    border-radius: 8px;
+}
+
+.model-card-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, rgba(251, 49, 49, 0.95) 0%, rgba(251, 49, 49, 0.7) 50%, rgba(251, 49, 49, 0.4) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    border-radius: 8px;
+    mix-blend-mode: difference;
+}
+
+.model-card-canvas-wrapper:hover .model-card-overlay {
+    opacity: 1;
+}
+
+.overlay-text {
+    font-family: 'Tex Gyre Heroes', sans-serif;
+    font-size: 100px;
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+    text-align: center;;
+    letter-spacing: 4px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    animation: floatText 2s ease-in-out infinite;
+}
+
+@keyframes floatText {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.model-card-info {
+    padding: 20px 10px;
+    text-align: center;
+}
+
+.model-card-title {
+    font-family: 'Tex Gyre Heroes', sans-serif;
+    font-size: 40px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 0 0 12px 0;
+    color: #000;
+    text-transform: uppercase;
+}
+
+.model-card-description {
+    font-family: 'Tex Gyre Heroes', sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+    color: #000;
+    margin: 0;
+}
+
+/* Mobile carousel: show 1.5 cards */
+@media (max-width: 768px) {
+    .carousel-cards-wrapper {
+        gap: 20px;
+        padding: 32px 24px;
+    }
+    
+    .model-card {
+        /* Calculation: (viewport - left padding - right padding - gap space) / 1.5 cards */
+        flex: 0 0 calc((100vw - 48px - 13.33px) / 1.5) !important;
+        width: auto !important;
+        max-width: 480px;
+        min-width: 240px;
+    }
+    
+    .model-card-canvas-wrapper,
+    .model-card-canvas {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 1 / 1;
+    }
+    
+    .model-card-info {
+        text-align: center;
+        padding: 16px 8px;
+    }
+    
+    .model-card-title {
+        font-size: clamp(18px, 4vw, 24px) !important;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    
+    .model-card-description {
+        font-size: clamp(13px, 3vw, 16px) !important;
+        max-width: 90%;
+        margin: 0 auto;
+    }
+    
+    .overlay-text {
+        font-size: clamp(32px, 8vw, 48px) !important;
+    }
+}
+
+/* ===================== Responsive Breakpoints ===================== */
+
+/* Tablet: 481px to 768px */
+@media (min-width: 481px) and (max-width: 768px) {
+    /* Specimen pages */
+    .specimen-number { font-size: 72px; }
+    .specimen-origin { padding: 20px; }
+    .specimen-origin p { font-size: 36px; }
+    .japanese-text, .text { font-size: 36px; }
+    .specimen-1 p { font-size: 120px; }
+    .specimen-2 p { font-size: 120px; padding: 20px; }
+    .specimen-3 p { font-size: 120px; padding: 20px; }
+    .specimen-container-1, .specimen-container-2, .specimen-container-3 { height: auto; min-height: 100vh; }
+    .specimen-info { padding: 20px; }
+    .specimen-info p { font-size: 22px; }
+    
+    /* Carousel adjustments */
+    .pieces-carousel { height: 80vh; }
+    .carousel-cards-wrapper { gap: 28px; padding: 40px 24px; }
+    .model-card, .model-card-canvas-wrapper, .model-card-canvas { width: 300px; height: 300px; }
+    .overlay-text { font-size: 48px; letter-spacing: 2px; }
+    .model-card-title { font-size: 26px; }
+    .model-card-description { font-size: 16px; }
+    
+    /* Typography */
+    .titulo-modelo { padding: 0 20px; }
+    .titulo-modelo h1 { font-size: 56px; }
+    .split-jp { font-size: 48px; }
+    .split-title { font-size: clamp(42px, 12vw, 72px); }
+    .bg-text { font-size: clamp(72px, 25vw, 160px); }
+}
+
+/* Small Mobile: up to 480px */
+@media (max-width: 480px) {
+    /* Specimen pages */ 
+    .specimen-number { font-size: 70px; height: 80px; overflow-y: hidden; }
+    .specimen-origin { padding: 10px; }
+    .specimen-origin p { font-size: 30px; overflow-y: hidden; }
+    .japanese-text, .text { overflow-y: hidden; text-align: center; font-size: 30px; }
+    .specimen-1 p { font-size: 66px; overflow-y: hidden; }
+    .specimen-2 p { font-size: 66px; overflow-y: hidden; padding: 10px; }
+    .specimen-3 p { font-size: 66px; overflow-y: hidden; padding: 10px; }
+    .specimen-container-1, .specimen-container-2, .specimen-container-3 { height: auto; min-height: 100vh; }
+
+    /* Header and sections */
+    .header.header { padding: 10px; }
+    .main-title { font-size: 100px; overflow-y: hidden; }
+    .section-description { padding: 20px; }
+    .section-description p { font-size: 20px; }
+    .specimen-description p { font-size: 20px; }
+    .specimen-description { padding: 20px; }
+    .main-section { padding: 10px; overflow: hidden; }
+    
+    /* Carousel */
+    .overlay-text { font-size: 36px; }
+    .pieces-carousel { height: 70vh; }
+    
+    /* Typography */
+    .titulo-modelo { padding: 15px; position: static; }
+    .titulo-modelo h1 { font-size: 40px; overflow-y: hidden; }
+    .split-title { font-size: clamp(32px, 14vw, 56px); }
+    .split-jp { font-size: 36px; }
+    .specimen-info p { font-size: 18px; }
+    
+    /* Dropdown menu */
+    .dropdown-menu { width: 85vw; }
+    .dropdown-menu a { font-size: 18px; padding: 10px; }
+}
+
+
+/* Unused carousel overlay elements removed */
+
+/* This fixes the canvas to the background */
+#bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: -1; /* Place it behind everything else */
+}
+
+main {
+    position: relative; /* Needed for z-index to work */
+    width: 100%;
+    z-index: 1;
+}
+
+/* Unused back-button removed */
+
+/* ===================== Footer (base) ===================== */
+.footer {
+    color:white;
+    mix-blend-mode: difference;
+    width: 100vw;
+    background: #ffffff00;
+    margin-top:50px;
+    font-family: 'Tex Gyre Heroes', sans-serif;
+    position: relative; /* ensure new stacking context */
+    z-index: 2000; /* elevated above fixed canvas & sections */
+    overflow: hidden;
+    pointer-events: auto; /* guarantee clickability */
+   
+}
+
+.footer-content {
+
+    margin: 0 auto;
+    overflow: hidden;
+    
+}
+
+
+
+.footer-lab {
+    padding:0 30px;
+    font-size: 48px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+
+
+
+.footer-nav {
+    display: flex;
+    flex-direction: column;
+      
+}
+
+.footer-link {
+   
+    text-decoration: none;
+    font-size: 70px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 15px 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.4s ease;
+    display: block;
+    position: relative;
+}
+
+.footer-link:hover {
+    mix-blend-mode: difference;
+    color: #ffffff;
+    transform: translateX(10px);
+}
+
+.footer-number {
+    font-weight: 700;
+    margin-right: 10px;
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding:40px 20px 40px 20px;
+    background: linear-gradient(360deg, #FB3131 40%, rgba(251, 49, 49, 0) 100%);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  
+}
+
+.footer-credit {
+    color: #fff;
+    font-weight: 300;
+}
+
+.footer-instagram {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 400;
+    transition: opacity 0.3s;
+}
+
+.footer-instagram:hover {
+    opacity: 0.7;
+}
+
+/* ===================== Footer responsive overrides ===================== */
+/* Tablet footer: 481px to 768px */
+@media (min-width: 481px) and (max-width: 768px) {
+    .footer { padding: 0; margin-top: 30px; }
+    .footer-lab { font-size: 40px; padding: 0 20px; }
+    .footer-link { font-size: 28px; padding: 15px 20px; }
+    .footer-bottom { flex-direction: column; gap: 20px; align-items: flex-start; padding: 30px 20px; }
+}
+/* Mobile footer: up to 480px (placed after base to override) */
+@media (max-width: 480px) {
+    .footer { padding: 0; margin-top: 30px; }
+    .footer-lab { font-size: 42px; padding: 20px; }
+    .footer-link { font-size: 28px; padding:20px;}
+    .footer-credit, .footer-instagram { font-size: 10px; }
+    .footer-bottom { padding: 20px; gap: 10px; }
+}
+/* Old model-detail layout removed – using split-scroll pattern instead */
+#detail-canvas { 
+    background: transparent;
+    width: 100%; 
+    height: 100%; 
+    display: block;
+    overflow: visible;
+}
+
+/* Split Scroll Layout */
+.scroll-container {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+.sticky-container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    position: relative;
+}
+.left-side-col,
+.right-side-col {
+    flex: 1;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+.left-side-col {
+    background: linear-gradient(180deg, rgba(251,49,49,1) 0%, rgba(251,49,49,0.6) 40%, rgba(251,49,49,0) 75%);
+    position: sticky;
+    top: 0;
+}
+.right-side-col {
+    background: #fff;
+}
+.left-content,
+.right-content {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 40px;
+    overflow: visible;
+}
+.split-title {
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 900;
+    letter-spacing: 0px;
+    color: #000;
+    line-height: 0.95;
+    margin: 0;
+    text-transform: uppercase;
+    text-align: center;
+}
+.split-jp {
+    font-size: clamp(60px, 8vw, 120px);
+    font-weight: 900;
+    margin: 0;
+    line-height: 1;
+    color: #000;
+    text-align: center;
+}
+.bg-text {
+    font-size: clamp(120px, 20vw, 280px);
+    font-weight: 900;
+    color: rgba(251,49,49,0.15);
+    line-height: 1;
+    text-align: center;
+    user-select: none;
+}
+
+
+.canvas-wrap {
+        width: 50vw;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        overflow: visible;
+        z-index: 1;
+        pointer-events: none;
+}
+.canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    pointer-events: auto;
+}
+
+.canvas-instruction {
+    display: none;
+}
+
+/* Tablet: 481px to 768px - Model Detail Pages */
+@media (min-width: 481px) and (max-width: 768px) {
+    /* Canvas instruction text */
+    .canvas-instruction {
+        display: block;
+        text-align: center;
+        font-family: 'Tex Gyre Heroes', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #FB3131;
+        padding: 20px;
+        background: #fff;
+    }
+    
+    /* Canvas container - static position at top */
+    .canvas-wrap {
+        position: relative !important;
+        width: 100% !important;
+        height: 80vw !important;
+        max-height: 500px !important;
+        left: auto !important;
+        top: auto !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        z-index: 1;
+        background: #fff;
+    }
+    
+    .canvas-wrap canvas {
+        width: 100% !important;
+        height: 100% !important;
+        pointer-events: auto;
+        touch-action: none;
+    }
+    
+    /* Scroll container - no margin */
+    .scroll-container {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    
+    /* Column layout for model detail pages */
+    .sticky-container {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    
+    .left-side-col, .right-side-col {
+        position: relative !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    
+    .left-side-col {
+        background: linear-gradient(180deg, rgba(251,49,49,0.4) 0%, rgba(251,49,49,0) 80%);
+    }
+    
+    .right-side-col {
+        background: #fff;
+        margin-top: 0;
+    }
+    
+    .left-content, .right-content {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        padding: 30px 20px;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+    }
+    
+    /* Prevent vertical overflow clipping on key text blocks */
+    .split-title, .bg-text, .split-jp {
+        overflow-y: hidden;
+    }
+    
+    /* Ensure first left section does not scroll vertically */
+    .left-content.section-1-l {
+        overflow-y: hidden;
+    }
+}
+
+/* Small Mobile: up to 480px - Model Detail Pages */
+@media (max-width: 480px) {
+    /* Canvas instruction text */
+    .canvas-instruction {
+        display: block;
+        text-align: left;
+        font-family: 'Tex Gyre Heroes', sans-serif;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: white;
+        padding: 10px 20px;
+        background: #FB3131;
+    }
+    
+    /* Canvas container - static position at top */
+    .canvas-wrap {
+        position: relative !important;
+        width: 100% !important;
+        height: 80vw !important;
+        max-height: 500px !important;
+        left: auto !important;
+        top: auto !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        z-index: 1;
+        background: #fff;
+    }
+    
+    .canvas-wrap canvas {
+        width: 100% !important;
+        height: 100% !important;
+        pointer-events: auto;
+        touch-action: none;
+    }
+    
+    /* Scroll container - no margin */
+    .scroll-container {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    
+    /* Column layout for model detail pages */
+    .sticky-container {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    
+    .left-side-col, .right-side-col {
+        position: relative !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    
+    .left-side-col {
+        background: linear-gradient(180deg, rgba(251,49,49,0.4) 0%, rgba(251,49,49,0) 80%);
+    }
+    
+    .right-side-col {
+        background: #fff;
+        margin-top: 0;
+    }
+    
+    .left-content, .right-content {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        padding: 30px 20px;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+    }
+    
+    .split-title, .bg-text, .split-jp {
+        overflow-y: hidden;
+    }
+}
+.section-2-r p,
+.section-3-r p {
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    max-width: 500px;
+    text-align: left;
+}
+.split-sketch {
+    max-width: 500px;
+    margin: 0;
+}
+.split-sketch img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Unused model-detail mobile rules removed */

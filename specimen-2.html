@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Specimen 02 - Everyday Objects Collection</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="model-page">
+  <!-- Loader -->
+  <div class="loader-container" id="loader">
+      <div class="loader-spinner"></div>
+      <div class="loader-text">Loading Models...</div>
+  </div>
+  
+  <canvas id="bg"></canvas>
+  <header class="header">
+     <div class="logo"> <a href="index.html">ENE EME</a></div>
+    <div class="header-label dropdown" aria-haspopup="true" aria-expanded="false">
+      <button class="dropdown-toggle" aria-label="Open navigation menu">LAB</button>
+      <div class="dropdown-menu" role="menu">
+        <button class="dropdown-close" aria-label="Close menu">close</button>
+        <a role="menuitem" href="specimen-1.html" class="menu-item"><span>SPECIMEN 01</span> TSUKUMOGAMI</a>
+        <a role="menuitem" href="specimen-2.html" class="menu-item"><span>SPECIMEN 02</span> EVERYDAY OBJECTS</a>
+        <a role="menuitem" href="specimen-3.html" class="menu-item"><span>SPECIMEN 03</span> CUPIDS</a>
+        <a role="menuitem" href="index.html" class="menu-item">LAB</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="specimen-container-2">
+    <h2 class="specimen-number">SPECIMEN 02</h2>
+    <div class="specimen-origin"><p>IN JAPAN,</p><span class="japanese-text">用の美</span></div>
+    <div class="specimen-2"><p>YO-NO-BI</p></div>
+    <div class="specimen-origin"><p>EVERYDAY OBJECTS: CANDLE HOLDER, UTENSIL DRAINER, PLATE, FRUIT BOWL</p></div>
+    <div class="specimen-info"><p>Specimen 02 presents a series of functional household ceramics that merge daily utility with engraved illustration. Each piece — from the candle holder to the utensil drainer, plate, and fruit bowl — transforms familiar objects into expressive surfaces, where subtle drawings become part of everyday rituals. This collection highlights the beauty of routine: objects made to be used, to live in the home, and to gather meaning through touch and repetition.</p></div>
+  </section>
+
+  <section class="pieces-carousel">
+      <!-- Progress bar to visualize carousel scroll progress -->
+      <div class="carousel-progress" aria-hidden="true">
+          <div class="carousel-progress-bar"></div>
+      </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-left"><div class="footer-lab">LAB</div></div>
+        <div class="footer-center">
+                <nav class="footer-nav">
+                    <a href="specimen-1.html" class="footer-link"><span class="footer-number">SPECIMEN 01</span> TSUKUMOGAMI</a>
+                    <a href="specimen-2.html" class="footer-link"><span class="footer-number">SPECIMEN 02</span> EVERYDAY OBJECTS</a>
+                    <a href="specimen-3.html" class="footer-link"><span class="footer-number">SPECIMEN 03</span> CUPIDS</a>
+                    
+                </nav>
+            </div>
+      <div class="footer-bottom">
+        <div class="footer-credit">THIS PROJECT HAS BEEN DEVOLPED BY NATALIA MEDELLIN</div>
+        <a href="https://instagram.com" target="_blank" class="footer-instagram">INSTAGRAM</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Draco Decoder for compressed models (90% smaller files) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/EXRLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/ScrollTrigger.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

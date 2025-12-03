@@ -1,0 +1,8 @@
+            <div class="footer-center">
+                <nav class="footer-nav">
+                    <a href="specimen-1.html" class="footer-link"><span class="footer-number">SPECIMEN 01</span> TSUKUMOGAMI</a>
+                    <a href="specimen-2.html" class="footer-link"><span class="footer-number">SPECIMEN 02</span> EVERYDAY OBJECTS</a>
+                    <a href="specimen-3.html" class="footer-link"><span class="footer-number">SPECIMEN 03</span> CUPIDS</a>
+                    
+                </nav>
+            </div>

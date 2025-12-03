@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model View</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="model-view">
+        <canvas id="bg"></canvas>
+        <div id="viewer-ui">
+        <div>
+            <label><input type="radio" name="mode" value="hover" checked> Hover deform</label>
+            <label><input type="radio" name="mode" value="paint"> Paint blend</label>
+        </div>
+        <div style="margin-top:8px;">
+            <label>Brush size: <input id="brush" type="range" min="0.1" max="3" step="0.1" value="0.6"></label>
+            <label>Strength: <input id="strength" type="range" min="0.01" max="1" step="0.01" value="0.25"></label>
+            <label>Color: <input id="color" type="color" value="#ff8c8c"></label>
+        </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 20;
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas: document.querySelector('#bg'),
+            alpha: true,
+        });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.enableZoom = true;
+        controls.target.set(0, 0, 0);
+    const clock = new THREE.Clock();
+    const interactiveMeshes = []; // meshes that have shader uniforms / color attrs
+
+        // No environment map; rely on lights only
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(5, 5, 5);
+        scene.add(directionalLight);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const modelUrl = urlParams.get('model');
+
+        if (modelUrl) {
+            const loader = new THREE.GLTFLoader();
+            loader.load(decodeURIComponent(modelUrl), (gltf) => {
+                const model = gltf.scene;
+                scene.add(model);
+
+                const bbox = new THREE.Box3().setFromObject(model);
+                const size = new THREE.Vector3();
+                bbox.getSize(size);
+                const maxDim = Math.max(size.x, size.y, size.z);
+
+                const desiredSize = 10.0;
+                let normalizeScale = 1.0;
+                if (maxDim > 0.0001) normalizeScale = desiredSize / maxDim;
+
+                const bboxCenter = new THREE.Vector3();
+                bbox.getCenter(bboxCenter);
+                model.position.sub(bboxCenter);
+                model.scale.setScalar(normalizeScale);
+
+                // Prepare meshes: add vertex color attribute and inject deformation shader
+                model.traverse((child) => {
+                    if (!child.isMesh) return;
+
+                    // Ensure geometry has color attribute so we can paint per-vertex
+                    const geom = child.geometry;
+                    const posAttr = geom.attributes.position;
+                    let colorAttr = geom.getAttribute('color');
+                    const baseColor = (child.material && child.material.color) ? child.material.color.clone() : new THREE.Color(0xdddddd);
+                    if (!colorAttr) {
+                        const colors = new Float32Array(posAttr.count * 3);
+                        for (let i = 0; i < posAttr.count; i++) {
+                            colors[i*3] = baseColor.r;
+                            colors[i*3+1] = baseColor.g;
+                            colors[i*3+2] = baseColor.b;
+                        }
+                        colorAttr = new THREE.Float32BufferAttribute(colors, 3);
+                        geom.setAttribute('color', colorAttr);
+                    }
+                    child.material.vertexColors = true;
+
+                    // Inject a vertex deformation shader (snoise) into material
+                    child.material.onBeforeCompile = (shader) => {
+                        shader.uniforms.u_time = { value: 0 };
+                        shader.uniforms.u_intensity = { value: 0 };
+                        shader.uniforms.u_mousePos = { value: new THREE.Vector3(0,0,0) };
+
+                        // insert snoise and uniforms at top of vertex shader
+                        shader.vertexShader = `uniform float u_time;\nuniform float u_intensity;\nuniform vec3 u_mousePos;\n` + shader.vertexShader;
+
+                        // Add a Perlin-like noise function (Stefan Gustavson) and displacement in the vertex shader
+                        shader.vertexShader = shader.vertexShader.replace(
+                            '#include <begin_vertex>',
+                            `#include <begin_vertex>\n\n// Simple 3D noise-based displacement\nfloat snoise(vec3 v){\n    vec3 p = floor(v);\n    vec3 f = fract(v);\n    f = f*f*(3.0-2.0*f);\n    float n = dot(p, vec3(1.0,57.0,113.0));\n    return mix(mix(mix( fract(sin(n+vec3(0.0,1.0,2.0))*43758.5453),\n                         fract(sin(n+vec3(3.0,4.0,5.0))*43758.5453), f.x),\n                   mix(fract(sin(n+vec3(6.0,7.0,8.0))*43758.5453),\n                       fract(sin(n+vec3(9.0,10.0,11.0))*43758.5453), f.x), f.y),\n               mix(mix(fract(sin(n+vec3(12.0,13.0,14.0))*43758.5453),\n                         fract(sin(n+vec3(15.0,16.0,17.0))*43758.5453), f.x),\n                   mix(fract(sin(n+vec3(18.0,19.0,20.0))*43758.5453),\n                       fract(sin(n+vec3(21.0,22.0,23.0))*43758.5453), f.x), f.y), f.z);\n}\n\n// compute distance-based falloff to mouse in local space\nfloat falloffToMouse(vec3 p, vec3 m, float radius){\n    float d = length(p - m);\n    return smoothstep(radius, 0.0, d);\n}\n\nvec3 localPos = position;\nfloat influence = falloffToMouse(localPos, u_mousePos, 1.5);\ntransformed += normal * (snoise(position * 2.0 + u_time) * u_intensity * influence);`
+                        );
+
+                        // store shader for runtime uniform updates
+                        child.material.userData.shader = shader;
+                    };
+                });
+
+                // Interaction helpers
+                const ray = new THREE.Raycaster();
+                const mouse = new THREE.Vector2();
+                const meshes = [];
+                model.traverse((c) => { if (c.isMesh) { meshes.push(c); interactiveMeshes.push(c); } });
+
+                let paintMode = false;
+                let painting = false;
+                const brushInput = document.getElementById('brush');
+                const strengthInput = document.getElementById('strength');
+                const colorInput = document.getElementById('color');
+                document.getElementsByName('mode').forEach(r => r.addEventListener('change', (e) => { paintMode = (e.target.value === 'paint'); }));
+
+                function getPointerWorld(event){
+                    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+                    ray.setFromCamera(mouse, camera);
+                    const intersects = ray.intersectObject(model, true);
+                    if (intersects.length > 0) return intersects[0].point.clone();
+                    return null;
+                }
+
+                // pointer handlers
+                window.addEventListener('pointerdown', (ev) => {
+                    if (paintMode) painting = true;
+                });
+                window.addEventListener('pointerup', (ev) => { painting = false; });
+
+                window.addEventListener('pointermove', (ev) => {
+                    const worldPoint = getPointerWorld(ev);
+                    // Reset intensities by default
+                    meshes.forEach((m) => {
+                        const mat = m.material;
+                        if (mat && mat.userData && mat.userData.shader) {
+                            // default small decay
+                            mat.userData.shader.uniforms.u_time.value = clock.getElapsedTime();
+                        }
+                    });
+
+                    if (!worldPoint) return;
+
+                    meshes.forEach((m) => {
+                        const mat = m.material;
+                        if (!mat) return;
+                        // compute local point for this mesh
+                        const local = m.worldToLocal(worldPoint.clone());
+                        // if shader present, update mouse pos and intensity
+                        if (mat.userData && mat.userData.shader) {
+                            mat.userData.shader.uniforms.u_mousePos.value.copy(local);
+                            // intensity based on distance to mesh origin
+                            const d = local.length();
+                            const influenceRadius = parseFloat(brushInput.value) * 1.5;
+                            const distToCenter = local.length();
+                            // instead compute distance to nearest vertex via length to mouse from local
+                            // compute a simple falloff based on distance to local point
+                            const intensity = Math.max(0, 1.0 - (local.length() / (influenceRadius*1.5)));
+                            mat.userData.shader.uniforms.u_intensity.value = intensity * parseFloat(strengthInput.value) * 2.0;
+                        }
+
+                        // painting: push vertex color toward chosen color
+                        if (painting && paintMode && mat && m.geometry && m.geometry.attributes.position) {
+                            const pos = m.geometry.attributes.position;
+                            const col = m.geometry.attributes.color;
+                            if (!col) return;
+                            const brush = parseFloat(brushInput.value);
+                            const strength = parseFloat(strengthInput.value);
+                            const target = new THREE.Color(colorInput.value);
+                            for (let i = 0; i < pos.count; i++) {
+                                const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+                                const vd = Math.sqrt((vx-local.x)*(vx-local.x)+(vy-local.y)*(vy-local.y)+(vz-local.z)*(vz-local.z));
+                                if (vd < brush) {
+                                    const fall = 1.0 - (vd / brush);
+                                    const curR = col.getX(i), curG = col.getY(i), curB = col.getZ(i);
+                                    const nr = THREE.MathUtils.lerp(curR, target.r, strength * fall * 0.2);
+                                    const ng = THREE.MathUtils.lerp(curG, target.g, strength * fall * 0.2);
+                                    const nb = THREE.MathUtils.lerp(curB, target.b, strength * fall * 0.2);
+                                    col.setXYZ(i, nr, ng, nb);
+                                }
+                            }
+                            col.needsUpdate = true;
+                        }
+                    });
+                });
+
+                const box = new THREE.Box3().setFromObject(model);
+                const center = new THREE.Vector3(); box.getCenter(center);
+                const newSize = new THREE.Vector3(); box.getSize(newSize);
+                const newMaxDim = Math.max(newSize.x, newSize.y, newSize.z);
+                const fov = camera.fov * (Math.PI / 180);
+                const distance = (newMaxDim / Math.sin(fov / 2)) * 1.2;
+                const newCamPos = center.clone().add(new THREE.Vector3(0, 0, distance));
+
+                camera.position.copy(newCamPos);
+                controls.target.copy(center);
+            });
+        }
+
+        // Back button removed as requested
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // update shader time and decay intensity
+            const t = clock.getElapsedTime();
+            interactiveMeshes.forEach((m) => {
+                const mat = m.material;
+                if (mat && mat.userData && mat.userData.shader) {
+                    mat.userData.shader.uniforms.u_time.value = t;
+                    // gently decay intensity so ripples fade
+                    const cur = mat.userData.shader.uniforms.u_intensity.value;
+                    mat.userData.shader.uniforms.u_intensity.value = THREE.MathUtils.lerp(cur, 0.0, 0.06);
+                }
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KITSUNE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="model-page">
+  <div class="loader-container" id="loader">
+    <div class="loader-spinner"></div>
+    <p class="loader-text">Loading Model...</p>
+  </div>
+  <header class="header">
+    <div class="logo"><a href="index.html">ENE EME</a></div>
+    <div class="header-label dropdown" aria-haspopup="true" aria-expanded="false">
+      <button class="dropdown-toggle" aria-label="Open navigation menu">LAB</button>
+      <div class="dropdown-menu" role="menu">
+        <button class="dropdown-close" aria-label="Close menu">close</button>
+        <a role="menuitem" href="specimen-1.html" class="menu-item"><span>SPECIMEN 01</span> TSUKUMOGAMI</a>
+        <a role="menuitem" href="specimen-2.html" class="menu-item"><span>SPECIMEN 02</span> EVERYDAY OBJECTS</a>
+        <a role="menuitem" href="specimen-3.html" class="menu-item"><span>SPECIMEN 03</span> CUPIDS</a>
+        <a role="menuitem" href="index.html" class="menu-item">LAB</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="titulo-modelo">
+    <h1>KITSUNE</h1>
+    <h1>狐</h1>
+  </div>
+
+  <!-- Fixed 3D Model Canvas -->
+  <div class="canvas-instruction">TOUCH THE MODEL AND SEE ALL DETAILS</div>
+  <div class="canvas-wrap"><canvas id="detail-canvas"></canvas></div>
+
+  <!-- Split Scroll Container -->
+  <div class="scroll-container" data-model="kitsune.glb">
+    <div class="sticky-container">
+      <!-- Left Side -->
+      <div class="left-side-col">
+        <div class="left-content section-1-l">
+          <h1 class="split-title">A reinterpretation of the fox spirit known for transformation and cleverness. The piece embodies adaptability and the fluidity of identity.</h1>
+        </div>
+        <div class="left-content section-2-l">
+          <img src="images/kitsune-img-1.jpg" alt="Kitsune Image 1" style="max-width: 100%; height: auto;"/>
+        </div>
+        <div class="left-content section-3-l">
+          <p class="split-jp">狐</p>
+        </div>
+      </div>
+      <!-- Right Side -->
+      <div class="right-side-col">
+        <div class="right-content section-1-r">
+          <div class="bg-text">霊獣</div>
+        </div>
+        <div class="right-content section-2-r">
+          <img src="images/kitsune-img-2.jpg" alt="Kitsune Image 2" style="max-width: 100%; height: auto;"/>
+        </div>
+        <div class="right-content section-3-r">
+          <figure class="split-sketch">
+            <img src="sketches/kitsune-sketch.jpg" alt="Kitsune sketch"/>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-left"><div class="footer-lab">LAB</div></div>
+      <div class="footer-center">
+        <nav class="footer-nav">
+          <a href="specimen-1.html" class="footer-link"><span class="footer-number">SPECIMEN 01</span> TSUKUMOGAMI</a>
+          <a href="specimen-2.html" class="footer-link"><span class="footer-number">SPECIMEN 02</span> EVERYDAY OBJECTS</a>
+          <a href="specimen-3.html" class="footer-link"><span class="footer-number">SPECIMEN 03</span> CUPIDS</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-credit">THIS PROJECT HAS BEEN DEVOLPED BY NATALIA MEDELLIN</div>
+        <a href="https://instagram.com" target="_blank" class="footer-instagram">INSTAGRAM</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/EXRLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="main.js"></script>
+  <script src="model-detail.js"></script>
+  <script>
+    // Split Scroll Animation
+    gsap.registerPlugin(ScrollTrigger);
+    if (window.innerWidth > 768) {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".scroll-container",
+          start: "top top",
+          end: "bottom+=200% bottom",
+          scrub: 1.5,
+          pin: true,
+        },
+      });
+      // Animate from section 1 to 2
+      tl.to(".section-1-l", { yPercent: -100, ease: "none" })
+        .to(".section-1-r", { yPercent: 100, ease: "none" }, "<")
+        .from(".section-2-l", { yPercent: 100, ease: "none" }, "<")
+        .from(".section-2-r", { yPercent: -100, ease: "none" }, "<")
+        // Animate from section 2 to 3
+        .to(".section-2-l", { yPercent: -100, ease: "none" })
+        .to(".section-2-r", { yPercent: 100, ease: "none" }, "<")
+        .from(".section-3-l", { yPercent: 100, ease: "none" }, "<")
+        .from(".section-3-r", { yPercent: -100, ease: "none" }, "<");
+      
+      // Model interaction during scroll
+      ScrollTrigger.create({
+        trigger: ".scroll-container",
+        start: "top top",
+        end: "bottom+=200% bottom",
+        scrub: 1,
+        onUpdate: (self) => {
+          const progress = self.progress;
+          // Trigger model rotation/scale based on scroll progress
+          if (window.modelScene && window.modelScene.children.length > 0) {
+            const model = window.modelScene.children.find(child => child.type === 'Group');
+            if (model) {
+              // Rotate model as user scrolls
+              model.rotation.y = progress * Math.PI * 2;
+              // Scale model slightly during transition
+              const scalePhase = Math.sin(progress * Math.PI * 2) * 0.2 + 1;
+              model.scale.setScalar((5.0 / (model.userData.maxDim || 1)) * scalePhase);
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

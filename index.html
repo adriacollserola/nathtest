@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENE EME LAB - Objects</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loader -->
+    <div class="loader-container" id="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading...</div>
+    </div>
+    
+    <canvas id="bg"></canvas>
+    <!-- Header -->
+    <header class="header">
+         <div class="logo"> <a href="index.html">ENE EME</a></div>
+        <div class="header-label dropdown" aria-haspopup="true" aria-expanded="false">
+            <button class="dropdown-toggle" aria-label="Open navigation menu">LAB</button>
+            <div class="dropdown-menu" role="menu">
+                <button class="dropdown-close" aria-label="Close menu">close</button>
+                <a role="menuitem" href="specimen-1.html" class="menu-item"><span>SPECIMEN 01</span> TSUKUMOGAMI</a>
+                <a role="menuitem" href="specimen-2.html" class="menu-item"><span>SPECIMEN 02</span> EVERYDAY OBJECTS</a>
+                <a role="menuitem" href="specimen-3.html" class="menu-item"><span>SPECIMEN 03</span> CUPIDS</a>
+                <a role="menuitem" href="index.html" class="menu-item">LAB</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- SVG filter used to deform/morph the background images -->
+    <svg width="0" height="0" style="position:absolute">
+        <filter id="distort">
+            <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.02" numOctaves="2" stitchTiles="stitch" />
+            <feDisplacementMap id="disp" in="SourceGraphic" in2="turb" scale="0" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </svg>
+
+    <!-- DOM-based morph container for background images (full page) -->
+    <div id="morph-container" aria-hidden="true">
+        <img id="img1" alt="background image 1">
+        <img id="img2" alt="background image 2">
+    </div>
+
+    <!-- Main Section with Description, Title, and Bottom Text -->
+    <main class="main-section">
+
+        
+
+        <!-- Main Title Section -->
+        <div class="title-section">
+            <div class="section-description"> <p>ene eme lab transforms real ceramics into interactive 3D objects through code and digital experimentation.</p>
+            </div>
+            <h1 class="main-title">ENE EME LAB</h1>
+            <p class="subtitle">OBJECTS</p>
+        </div>
+
+        <!-- Specimen Description at bottom -->
+        <div class="specimen-description">
+            <p>EVERY SPECIMEN REPRESENTS A DIFFERENT STUDY WITHIN THE LAB: A DIALOGUE BETWEEN MATERIAL, FORM, AND CODE.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <div class="footer-lab">LAB</div>
+            </div>
+            <div class="footer-center">
+                <nav class="footer-nav">
+                    <a href="specimen-1.html" class="footer-link"><span class="footer-number">SPECIMEN 01</span> TSUKUMOGAMI</a>
+                    <a href="specimen-2.html" class="footer-link"><span class="footer-number">SPECIMEN 02</span> EVERYDAY OBJECTS</a>
+                    <a href="specimen-3.html" class="footer-link"><span class="footer-number">SPECIMEN 03</span> CUPIDS</a>
+                    
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-credit">THIS PROJECT HAS BEEN DEVOLPED BY NATALIA MEDELLIN</div>
+                <a href="https://instagram.com" target="_blank" class="footer-instagram">INSTAGRAM</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Libraries -->
+    <!-- Three.js Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Draco Decoder for compressed models (90% smaller files) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+    <!-- GLTF Loader for loading 3D models -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <!-- EXR Loader for HDR environment maps -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/EXRLoader.js"></script>
+    <!-- OrbitControls for model interaction -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- GSAP Core & ScrollTrigger Plugin -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/ScrollTrigger.min.js"></script>
+
+    <!-- DOM background morph script -->
+    <script src="background-morph.js"></script>
+    <!-- Your custom script -->
+    <script src="main.js"></script>
+</body>
+</html>
